@@ -1,0 +1,280 @@
+/* A single five-second sequence. Keep the side view at its offscreen
+   starting point until the front view has slipped back under the bed. */
+.ambush {
+  --sequence: 5s;
+}
+
+.ambush .school {
+  visibility: hidden;
+  --motion: paused;
+}
+
+.bubbles, .attack {
+  display: none;
+}
+
+.ambush .bubbles, .ambush .attack {
+  display: block;
+}
+
+/* A passing current bends the plants on top of their regular slow sway. */
+.ambush .reeds {
+  animation: current var(--sequence) ease-in-out;
+}
+
+.ambush .stem {
+  animation: sway 4.5s -2s ease-in-out infinite alternate-reverse,
+    current var(--sequence) ease-in-out;
+  animation-composition: replace, add;
+}
+
+@keyframes current {
+  0%, 20%, 100% { transform: skewX(0deg); }
+  26% { transform: skewX(-10deg); }
+  33% { transform: skewX(9deg); }
+  39% { transform: skewX(-13deg); }
+  46% { transform: skewX(9deg); }
+  52% { transform: skewX(-9deg); }
+  59% { transform: skewX(7deg); }
+  66% { transform: skewX(-10deg); }
+  74% { transform: skewX(6deg); }
+  81% { transform: skewX(-10deg); }
+  88% { transform: skewX(5deg); }
+  94% { transform: skewX(-2deg); }
+}
+
+.bubbles {
+  /* Keep the warning in view even if the stones are below the fold. */
+  position: fixed;
+  inset: auto 0 0;
+  --rise: min(var(--depth), 26svh);
+}
+
+.bubbles i {
+  bottom: 0;
+  left: 34%;
+  width: 12px;
+  height: 13px;
+  animation: bubble 1.8s 1s ease-in both;
+}
+
+.bubbles i, .bubbles i::before, .bubbles i::after {
+  content: "";
+  border: 1.4px solid;
+  border-radius: 52% 48% 54% 46%;
+}
+
+.bubbles i::before {
+  inset: 2px 3px 3px 2px;
+  border-color: currentColor transparent transparent;
+  rotate: -36deg;
+}
+
+.bubbles i::after {
+  width: 5px;
+  height: 5px;
+  top: 22px;
+  left: -6px;
+}
+
+.bubbles i:nth-child(2) { left: 64%; animation-delay: 1.12s; scale: .75; }
+.bubbles i:nth-child(3) { left: 49%; animation-delay: 1.37s; scale: .62; }
+.bubbles i:nth-child(4) { left: 37%; animation-delay: 1.62s; scale: .58; }
+.bubbles i:nth-child(5) { left: 61%; animation-delay: 1.83s; scale: 1.14; }
+.bubbles i:nth-child(6) { left: 51%; animation-delay: 2.04s; scale: .86; }
+
+/* In a short landscape window the links may reach the screen edge. */
+@media (orientation: landscape) and (max-height: 640px) {
+  .bubbles {
+    --margin: max(24px, (100vw - var(--measure)) / 2);
+  }
+
+  .bubbles i:nth-child(odd) { left: calc(var(--margin) * .5 - 6px); }
+  .bubbles i:nth-child(even) { left: calc(100% - var(--margin) * .5 - 6px); }
+}
+
+@keyframes bubble {
+  from { opacity: 0; translate: 0 15px; }
+  14% { opacity: 1; }
+  32% { translate: 9px calc(-.23 * var(--rise)); }
+  60% { translate: -7px calc(-.51 * var(--rise)); }
+  80% { opacity: 1; }
+  to { opacity: 0; translate: 5px calc(-.96 * var(--rise)); }
+}
+
+/* Keep each fish on its text-safe curve. Hold its regular swim at the
+   takeoff point so it can't wrap to a new route midway through a dart. */
+.ambush .water > .fish {
+  animation: var(--swimming), scatter .84s var(--startle, 2s) cubic-bezier(.42, 0, .48, 1) forwards;
+}
+
+.ambush .water > .fish.fleeing {
+  animation-play-state: paused, running, running;
+}
+
+.fleeing::before {
+  animation-duration: .12s;
+}
+
+.minnow { --startle: 2.08s; }
+.small { --startle: 2.16s; }
+
+@keyframes scatter {
+  to { offset-distance: calc(50% + var(--direction) * 50%); }
+}
+
+@supports not (offset-path: shape(from 0 0, line to 1px 1px)) {
+  @keyframes scatter {
+    to { translate: calc((100vw + 110px) * (1 + var(--direction)) / 2); }
+  }
+}
+
+/* Difference ink keeps the underlying text visible through the brief
+   close-up. No part of the sequence intercepts clicks. */
+.attack {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  mix-blend-mode: difference;
+  --ink: white;
+  --paper: black;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambush .attack, .ambush .bubbles {
+    display: none;
+  }
+}
+
+.great-white {
+  width: 1000px;
+  height: 800px;
+  top: 100%;
+  left: 50%;
+  translate: -50% -50%;
+  --peek: tan(atan2(min(78vw, 1.6 * var(--depth)), 1000px));
+  --close: tan(atan2(min(156vw, 135svh), 1000px));
+  animation: lunge var(--sequence) ease-in-out both;
+}
+
+/* Rise at 3s, hold eye contact, then close the distance in 0.3s. */
+@keyframes lunge {
+  0%, 60%, 100% {
+    transform: translateY(var(--depth)) scale(var(--peek)) rotate(-5deg);
+    animation-timing-function: ease-out;
+  }
+  72% { transform: translateY(calc(-.29 * var(--depth))) scale(var(--peek)) rotate(2deg); }
+  80% {
+    transform: translateY(calc(-.26 * var(--depth))) scale(var(--peek)) rotate(0deg);
+    animation-timing-function: cubic-bezier(.55, 0, .75, .55);
+  }
+  83% { transform: translateY(-50svh) scale(var(--close)) rotate(-2deg); }
+  86%, 87% {
+    transform: translateY(calc(-50svh - 225px * var(--close))) scale(calc(2.35 * var(--close))) rotate(1deg);
+    animation-timing-function: ease-in;
+  }
+  94% { transform: translateY(calc(-.36 * var(--depth))) scale(calc(.72 * var(--close))) rotate(-3deg); }
+}
+
+:where(.great-white) div,
+:where(.great-white, .great-white div)::before,
+:where(.great-white, .great-white div)::after {
+  content: "";
+  inset: 0;
+  background: var(--ink);
+}
+
+/* Foreshortened dorsal and pectoral fins. */
+.great-white::before {
+  clip-path: path("M443 142 Q474 41 523 0 Q513 60 565 147Z \
+    M263 349 Q103 373 0 525 Q111 465 276 482Z \
+    M737 349 Q897 373 1000 525 Q889 465 724 482Z");
+}
+
+.great-white::after {
+  background: var(--paper);
+  clip-path: path("M462 118 Q482 62 509 26 L493 71 L481 76Z \
+    M218 376 Q109 411 48 487 Q119 426 210 420Z \
+    M782 376 Q891 411 952 487 Q881 426 790 420Z");
+}
+
+/* Head, pale underside and the broken contour across the snout. */
+.head {
+  z-index: 1;
+  clip-path: path("M500 74 C330 74 201 209 190 396 C179 592 314 781 500 781 C686 781 821 592 810 396 C799 209 670 74 500 74Z");
+}
+
+.head::before {
+  background: var(--paper);
+  clip-path: path("M500 95 Q365 93 263 247 Q248 283 238 336 L212 367 Q205 407 239 464 L209 435 C227 601 337 768 500 768 C663 768 773 601 791 435 L761 464 Q795 407 788 367 L762 336 Q752 283 737 247 Q635 93 500 95Z");
+}
+
+.head::after {
+  clip-path: path("M298 238 Q373 124 465 132 Q366 139 298 238 M702 238 Q627 124 535 132 Q634 139 702 238 \
+    M260 377 Q349 250 447 247 Q360 253 260 377 M740 377 Q651 250 553 247 Q640 253 740 377 \
+    M353 234 Q371 202 414 219 Q387 214 353 234 M647 234 Q629 202 586 219 Q613 214 647 234 \
+    M375 708 Q500 771 625 708 Q500 781 375 708");
+}
+
+.eyes {
+  z-index: 2;
+  background: transparent;
+}
+
+.eyes::before, .eyes::after {
+  background: radial-gradient(circle at 277px 289px, var(--paper) 6px, var(--ink) 7px);
+  clip-path: path("M235 253 Q278 239 334 301 Q310 286 305 286 C302 329 257 339 243 288 L225 292 L241 276Z \
+    M246 336 Q281 352 300 322 Q283 359 246 336");
+}
+
+.eyes::after {
+  transform: scaleX(-1);
+}
+
+/* The closed lip and the open bite use matching curves, so the chin
+   drops and the upper jaw lifts as the shark comes forward. */
+.jaws {
+  z-index: 3;
+  animation: snap var(--sequence) ease-in-out both;
+}
+
+@keyframes snap {
+  0%, 80%, 96%, 100% {
+    clip-path: path("M500 375 C386 375 301 415 258 467 C309 429 381 397 500 397 C619 397 691 429 742 467 C699 415 614 375 500 375Z");
+  }
+  83%, 90% {
+    clip-path: path("M500 256 C376 256 270 385 245 476 C246 616 376 736 500 736 C624 736 754 616 755 476 C730 385 624 256 500 256Z");
+  }
+}
+
+.jaws::before, .jaws::after {
+  background: var(--paper);
+  animation: teeth var(--sequence) ease-in-out both;
+}
+
+@keyframes teeth {
+  0%, 80%, 96%, 100% { opacity: 0; translate: 0 var(--closed-y); }
+  83%, 90% { opacity: 1; translate: 0 0; }
+}
+
+.jaws::before {
+  --closed-y: 120px;
+  clip-path: path("M258 473 L280 427 L317 463Z M282 424 L310 379 L340 435Z \
+    M313 375 Q330 354 348 338 L372 408Z M351 335 Q372 316 397 302 L405 385Z \
+    M402 301 Q420 288 446 284 L444 368Z M451 282 Q475 276 497 276 L474 372Z \
+    M503 276 Q525 276 549 282 L526 372Z M554 284 Q580 288 598 301 L556 368Z \
+    M603 302 Q628 316 649 335 L595 385Z M652 338 Q670 354 687 375 L628 408Z \
+    M690 379 L718 424 L660 435Z M720 427 L742 473 L683 463Z");
+}
+
+.jaws::after {
+  --closed-y: -310px;
+  clip-path: path("M260 488 L310 502 L271 538Z M274 544 L330 534 L293 584Z \
+    M297 589 L362 572 L324 627Z M329 632 L390 592 L362 663Z \
+    M366 667 L422 617 L405 690Z M410 693 L452 625 L449 707Z \
+    M454 709 L483 638 L497 715Z M503 715 L517 638 L546 709Z \
+    M551 707 L548 625 L590 693Z M595 690 L578 617 L634 667Z \
+    M638 663 L610 592 L671 632Z M676 627 L638 572 L703 589Z \
+    M707 584 L670 534 L726 544Z M729 538 L690 502 L740 488Z");
+}

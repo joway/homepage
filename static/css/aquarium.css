@@ -1,0 +1,663 @@
+.aquarium {
+  display: contents;
+  --speed: 4;
+  --swim-time: calc(34s / var(--speed));
+  --chase-delay: calc(var(--progress, -0.44) * var(--swim-time));
+}
+
+@media (max-width: calc(33rem + 560px)) {
+  .aquarium {
+    --swim-time: calc(22s / var(--speed));
+  }
+}
+
+/* Only the bottom row is clickable. All swimming space is transparent to input. */
+.aquarium input, .bed {
+  grid-area: 4 / 1;
+}
+
+.aquarium input {
+  appearance: none;
+  margin: 0;
+  cursor: pointer;
+}
+
+.aquarium input:focus-visible {
+  outline: 1px dashed;
+  outline-offset: -5px;
+}
+
+.scene {
+  position: relative;
+  pointer-events: none;
+  --motion: running;
+}
+
+/* Share the introduction’s grid row so 0% and 100% follow its actual edges. */
+.water {
+  grid-area: 2 / 1;
+  container-type: size;
+}
+
+.school {
+  inset: 0;
+}
+
+.school.reverse {
+  transform: scaleX(-1);
+}
+
+.bed {
+  overflow: hidden;
+}
+
+.scene *, .scene ::before, .scene ::after {
+  position: absolute;
+}
+
+:where(.fish, .fish i, .shark, .shark i, .bank, .reeds i, .stem, .stem i, .rock)::before,
+:where(.fish, .fish i, .shark, .shark i, .bank, .reeds i, .rock)::after {
+  content: "";
+  inset: 0;
+  background: currentColor;
+}
+
+.aquarium input:checked ~ .scene {
+  --motion: paused;
+}
+
+/* Coordinates are relative to the text row. The gutters stay clear of
+   the widest fish, including its tail when turning. */
+.fish, .shark {
+  --gutter: max(1.5rem, (100% - var(--measure)) / 2);
+  --side: calc(var(--gutter) - 80px);
+  --room: max(56px, (100svh - 100cqh - var(--depth)) / 2);
+  --sky: calc(-1 * var(--room) * var(--height, 0.5));
+  --high: min(-41px, var(--sky));
+  --baseline: 100%;
+  --band: var(--depth);
+  --low: calc(var(--baseline) + var(--band) * var(--dip, 0.56));
+  --lap: 68s;
+  --start: -0.13;
+  --size: 1;
+  --direction: 1;
+  --bob: 5s;
+  --offset: 0s;
+  width: 110px;
+  height: 52px;
+  top: 0;
+  left: 0;
+  offset-anchor: center;
+  --route: swim;
+  --swimming: var(--route) var(--lap) linear calc(var(--start) * var(--lap)) infinite var(--heading, normal),
+    glide var(--bob) ease-in-out var(--offset) infinite alternate;
+  animation: var(--swimming);
+}
+
+.koi {
+  offset-path: shape(
+    from -75px var(--entry, 65%),
+    curve to var(--side) var(--high)
+      with calc(var(--side) * var(--bend, 0.51)) var(--entry, 65%) / calc(var(--side) * 0.36) var(--high),
+    curve to calc(var(--gutter) + 190px) -46px
+      with var(--gutter) var(--high) / calc(var(--gutter) + 90px) -46px,
+    curve to calc(100% - var(--side)) var(--shelf, 12px)
+      with 60% -46px / 68% var(--shelf, 12px),
+    curve to calc(100% + 75px) var(--exit, 45%)
+      with calc(100% - var(--side) * 0.5) var(--shelf, 12px) / 96% var(--exit, 45%)
+  );
+}
+
+.minnow {
+  --high: min(-22px, var(--sky));
+  --size: 0.49;
+  --lap: 58s;
+  --start: -0.32;
+  --level: 36px;
+  --bob: 4s;
+  --offset: -2s;
+  offset-path: shape(
+    from -75px var(--entry, 30%),
+    curve to var(--side) var(--high)
+      with 0% var(--entry, 30%) / calc(var(--side) * var(--bend, 0.6)) var(--high),
+    line to calc(var(--gutter) + 145px) var(--high),
+    curve to calc(100% - var(--side)) var(--level)
+      with calc(var(--gutter) + 310px) var(--high) / 65% var(--level),
+    curve to calc(100% + 75px) var(--exit, 97%)
+      with calc(100% - var(--side) * 0.55) var(--level) / calc(100% - var(--side) * 0.42) var(--exit, 97%)
+  );
+}
+
+.minnow, .fish.leftward {
+  --heading: reverse;
+  --direction: -1;
+}
+
+.fish.rightward {
+  --heading: normal;
+  --direction: 1;
+}
+
+/* A second route skirts the bottom of the introduction. */
+.fish.deep {
+  offset-path: shape(
+    from -75px var(--entry),
+    curve to var(--side) calc(100% + 65px)
+      with 0% var(--entry) / calc(var(--side) * var(--bend)) calc(100% + 65px),
+    curve to calc(100% - var(--side)) var(--low)
+      with 42% calc(100% + 65px) / 55% calc(var(--low) + 55px),
+    curve to calc(100% + 75px) var(--exit)
+      with calc(100% - var(--side) * 0.4) var(--low) / 94% var(--exit)
+  );
+}
+
+.small {
+  --size: 0.39;
+  --lap: 49s;
+  --start: -0.28;
+  --offset: -1s;
+  --level: 68px;
+}
+
+@keyframes swim {
+  to { offset-distance: 100%; }
+}
+
+@keyframes glide {
+  from { transform: scale(calc(var(--size) * var(--direction)), var(--size)) translateY(-7px) rotate(-4deg); }
+  to   { transform: scale(calc(var(--size) * var(--direction)), var(--size)) translateY(7px) rotate(3deg); }
+}
+
+/* Forked tail, dorsal and pelvic fins. */
+.fish::before {
+  clip-path: path("M28 25 C18 24 11 15 0 13 C8 18 6 24 12 27 Q9 35 2 40 C14 39 20 28 28 29 Z M17 25 L5 16 Q11 24 17 25 M17 29 L7 38 Q14 35 17 29");
+  transform-origin: 26px 27px;
+  animation: flick 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes flick {
+  to { transform: scaleX(0.74) skewY(9deg); }
+}
+
+.fish i {
+  inset: 0;
+  background: currentColor;
+  clip-path: path("M21 25 Q32 23 43 18 Q50 14 44 6 Q63 5 70 12 C89 11 100 19 107 26 Q109 29 104 31 Q93 38 72 39 Q62 39 56 37 Q51 41 42 42 L45 34 Q32 29 21 29Z");
+}
+
+.fish i::before {
+  clip-path: path("M23 26 C40 23 52 13 71 13.5 C89 12 101 21 106 27 Q101 26 99 28 L106 28.5 C96 36 77 40 57 36 Q41 32 23 28Z M48 8 Q52 12 48 17 L51 16 L50 10 L53 15 L57 14 L55 9 L59 14 L66 12 Q58 7 48 8 M44 40 L46 34 L53 37Z");
+  background:
+    radial-gradient(circle at 95px 24px, currentColor 1.8px, white 2.2px 3px, transparent 3.4px),
+    radial-gradient(ellipse 10px 16px at 94px 22px, transparent 94%, currentColor 99%, transparent 106%),
+    white;
+}
+
+/* Ink markings along the back. */
+.koi i::after {
+  clip-path: path("M25 24 Q34 23 38 18 L37 25 Q31 24 33 31 L27 30Z M45 16 Q55 10 64 12 Q61 13 63 18 Q62 21 57 21 Q53 23 53 27 Q48 26 49 22Z M69 12 Q74 18 72 20 Q80 24 82 18 L85 13Z M72 31 Q74 29 78 29 L80 33 Q77 37 74 36Z");
+}
+
+.carp i::after {
+  clip-path: path("M28 25 Q71 1 92 16 L81 18 Q77 22 80 24 Q73 21 71 24 Q66 20 64 24 Q56 21 53 25 Q50 23 46 27Z M26 26 Q56 25 81 26 Q54 27 26 26");
+}
+
+.minnow i::after, .fry i::after {
+  clip-path: path("M21 23 Q64 0 96 14 L83 21 L85 26 L30 29Z M36 25 L80 21 Q68 24 36 25");
+}
+
+.fish::after {
+  clip-path: path("M80 30 Q75 41 61 43 Q63 34 69 31 L75 30 Q65 34 63 41 Q72 39 80 30 M74 32 L65 40 L76 33Z");
+}
+
+/* A great white, drawn at 260 × 110. The tail pivots at the narrow
+   base of the spine, independently of the body and the swept-back fin. */
+.shark {
+  width: 260px;
+  height: 110px;
+}
+
+.shark::before {
+  clip-path: path("M53 54 C36 54 21 16 1 9 Q17 28 23 56 L20 62 L23 63 Q18 83 8 98 Q25 92 41 65 Q46 60 53 61Z M10 17 Q23 29 30 49 Q25 30 10 17 M16 89 L31 65 Q23 84 16 89");
+  transform-origin: 49px 57px;
+  animation: beat 0.27s ease-in-out infinite alternate;
+}
+
+@keyframes beat {
+  from { transform: skewY(-4deg); }
+  to { transform: scaleX(0.76) skewY(7deg); }
+}
+
+/* Matching path commands let only the jaw and belly move. The bite
+   peaks just before the surge ends and the prey dart out of reach. */
+.shark i, .shark i::before {
+  clip-path: var(--closed);
+  animation: bite var(--burst) ease-in-out var(--phase) infinite;
+}
+
+@keyframes bite {
+  0%, 20%, 51%, 100% { clip-path: var(--closed); }
+  32%, 39% { clip-path: var(--open); }
+}
+
+.shark i {
+  inset: 0;
+  background: currentColor;
+  --closed: path("M40 53 Q57 52 69 48 L66 40 Q75 40 82 45 Q102 38 119 34 C128 23 125 9 120 1 Q143 6 158 29 C201 24 235 40 258 54 Q262 58 252 60 Q236 63 221 62 Q237 64 247 63 Q222 81 184 82 L163 94 L167 82 Q142 81 125 77 L107 84 L109 73 L83 67 L69 72 L73 65 Q58 61 40 62Z");
+  --open: path("M40 53 Q57 52 69 48 L66 40 Q75 40 82 45 Q102 38 119 34 C128 23 125 9 120 1 Q143 6 158 29 C201 24 235 40 258 54 Q262 58 252 60 Q236 63 216 61 Q224 78 239 87 Q213 89 184 82 L163 94 L167 82 Q142 81 125 77 L107 84 L109 73 L83 67 L69 72 L73 65 Q58 61 40 62Z");
+}
+
+.shark i::before {
+  background:
+    radial-gradient(circle at 226px 51px, white 0.7px, transparent 1px),
+    radial-gradient(circle at 225px 52px, currentColor 3px, transparent 3.5px),
+    radial-gradient(ellipse 2px 1px at 248px 55px, currentColor 75%, transparent),
+    white;
+  --closed: path("M43 56 Q74 51 99 42 Q141 30 174 31 Q216 31 257 56 Q245 60 222 60 L211 56 Q222 68 241 65 Q218 81 166 79 C125 79 84 60 43 59Z \
+    M125 31 Q131 19 125 6 Q136 10 145 23 Q134 13 130 12 Q132 23 125 31 M112 75 L111 80 L121 76Z");
+  --open: path("M43 56 Q74 51 99 42 Q141 30 174 31 Q216 31 257 56 Q245 60 222 60 L211 56 Q215 77 232 85 Q208 84 166 79 C125 79 84 60 43 59Z \
+    M125 31 Q131 19 125 6 Q136 10 145 23 Q134 13 130 12 Q132 23 125 31 M112 75 L111 80 L121 76Z");
+}
+
+/* Five gill slits and a broken ink line along the flank. */
+.shark i::after {
+  clip-path: path("M175 46 Q170 54 175 65 Q168 59 175 46 M181 45 Q175 55 181 67 Q172 57 181 45 M187 44 Q181 56 187 68 Q178 57 187 44 M193 43 Q187 58 193 68 Q183 57 193 43 M199 43 Q193 56 199 67 Q190 58 199 43 \
+    M53 56 Q101 49 121 48 Q91 51 53 56 M130 47 Q151 42 166 44 Q153 44 130 47 M207 38 Q220 40 233 47 Q218 41 207 38 M216 55 Q228 61 242 59 Q226 63 216 55");
+}
+
+.shark::after {
+  clip-path: path("M166 61 Q142 71 109 108 Q143 103 173 72 L178 65 Q172 72 163 70Z M118 103 Q139 84 154 78 Q135 97 118 103 \
+    M222 61 L225 65 L227 61 M229 61 L232 66 L234 61 M236 61 L239 65 L241 60 M243 60 L246 64 L248 60");
+}
+
+/* Give both ends of the path enough room for the lead and the surge.
+   Some browsers wrap distances outside 0–100% to the opposite edge. */
+.chase {
+  --full-length: clamp(120px, min(30cqw, var(--depth) * 1.3), 260px);
+  --length: var(--full-length);
+  --factor: tan(atan2(var(--length), 260px));
+  --edge: calc(var(--length) * 0.65);
+  --turn: calc(var(--gutter) - var(--edge));
+  --clear: calc(100% + var(--length) * var(--swoop, 0.45));
+  --direction: -1;
+  --size: var(--factor);
+  --head-start: calc(var(--length) * 1.3);
+  --run-out: calc(var(--length) * 1.7);
+  --lead: 0px;
+  --reaction: 0s;
+  --burst: calc(7s / var(--speed));
+  --phase: calc((-2s + var(--reaction)) / var(--speed));
+  offset-path: shape(
+    from calc(-1 * var(--edge) - var(--run-out)) var(--entry, 55%),
+    line to calc(-1 * var(--edge)) var(--entry, 55%),
+    curve to var(--turn) var(--clear)
+      with 4% var(--entry, 55%) / calc(var(--turn) - 9%) var(--clear),
+    curve to calc(100% - var(--turn)) var(--clear)
+      with 40% var(--clear) / 52% var(--low),
+    curve to calc(100% + var(--edge)) var(--exit, 23%)
+      with calc(109% - var(--turn)) var(--clear) / 96% var(--exit, 23%),
+    line to calc(100% + var(--edge) + var(--head-start)) var(--exit, 23%)
+  );
+  animation: pursue var(--swim-time) linear var(--chase-delay) infinite,
+    glide 3s ease-in-out var(--offset) infinite alternate,
+    surge var(--burst) ease-in-out var(--phase) infinite;
+  animation-composition: replace, replace, add;
+}
+
+/* Scale the entire chase to the available space above the portrait. */
+.surface .chase {
+  --baseline: 0px;
+  --band: calc(-1 * var(--room));
+  --length: min(var(--full-length), var(--room) * 1.2);
+  --clear: calc(var(--band) * var(--swoop, 0.5));
+}
+
+.carp {
+  --size: calc(var(--factor) * 0.61);
+  --lead: calc(var(--length) * 0.96);
+  --veer: 26px;
+  --reaction: 1.25s;
+  --offset: -2s;
+}
+
+.fry {
+  --size: calc(var(--factor) * 0.44);
+  --lead: var(--head-start);
+  --veer: -42px;
+  --reaction: 1.1s;
+  --offset: -1s;
+}
+
+.chase.fish::before {
+  animation-duration: 0.18s;
+}
+
+@keyframes pursue {
+  from { offset-distance: calc(100% - var(--lead)); }
+  to { offset-distance: calc(var(--run-out) - var(--lead)); }
+}
+
+/* The shark accelerates first. The smaller fish dart ahead in response. */
+@keyframes surge {
+  0%, 12%, 100% {
+    offset-distance: 0px;
+    transform: translateY(0);
+  }
+  38% {
+    offset-distance: calc(-0.32 * var(--length));
+    transform: translateY(var(--veer, 0px));
+  }
+}
+
+/* Ribbon-like leaves, all pivoting just below the stones. */
+.bank {
+  width: 290px;
+  height: 230px;
+  bottom: 0;
+  transform-origin: bottom left;
+  /* Ratio of available space to the drawing’s 230px height. */
+  scale: clamp(0.42, tan(atan2(min(25vw, var(--depth)), 230px)), 1.2);
+}
+
+.left {
+  left: 0;
+}
+
+.right {
+  right: 0;
+  transform-origin: bottom right;
+  transform: translateX(-100%) scaleX(-1);
+}
+
+.reeds {
+  bottom: 16px;
+  left: 66px;
+}
+
+.reeds i {
+  width: 56px;
+  height: 196px;
+  bottom: 0;
+  left: -28px;
+  transform-origin: 50% 100%;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+.reeds i::before {
+  clip-path: path("M24 196 C29 153 0 135 14 93 C24 63 53 38 32 0 C64 32 35 68 29 96 C17 134 47 160 29 196Z");
+}
+
+.reeds i::after {
+  background: white;
+  clip-path: path("M26 187 C30 147 7 124 16 96 C24 67 49 48 40 16 C53 45 32 63 25 93 Q18 112 26 139 C20 109 24 94 29 85 C17 125 39 147 26 187");
+}
+
+.reeds i:nth-child(1) { rotate: -37deg; scale: 0.86; animation-delay: -2s; }
+.reeds i:nth-child(2) { rotate: -17deg; scale: -0.85 0.83; animation-duration: 4s; }
+.reeds i:nth-child(3) { rotate: 4deg; animation-delay: -3s; }
+.reeds i:nth-child(4) { rotate: 19deg; scale: -0.9 0.69; animation-delay: -1s; }
+.reeds i:nth-child(5) { rotate: 36deg; scale: 0.73 0.55; animation-duration: 3.8s; }
+
+.right .reeds {
+  left: 122px;
+  scale: 0.8 0.78;
+  rotate: 10deg;
+}
+
+.right .reeds i:nth-child(3) {
+  rotate: 25deg;
+  scale: -1 0.8;
+}
+
+.right .reeds i:nth-child(4) {
+  rotate: 15deg;
+  scale: 0.8 1;
+}
+
+@keyframes sway {
+  from { transform: skewX(2deg) rotate(1deg); }
+  to   { transform: skewX(-3deg) rotate(-2deg); }
+}
+
+/* The shorter plant has pairs of leaves along a curved stem. */
+.stem {
+  width: 88px;
+  height: 148px;
+  bottom: 5px;
+  left: 93px;
+  transform-origin: 45% 100%;
+  rotate: 14deg;
+  animation: sway 4.5s -2s ease-in-out infinite alternate-reverse;
+}
+
+.right .stem {
+  left: 22px;
+  rotate: -7deg;
+  scale: 1.2 1.42;
+}
+
+.stem::before {
+  clip-path: path("M38 148 Q55 101 41 60 Q37 40 49 23 Q39 42 44 62 Q58 104 42 148Z M46 29 Q47 3 67 0 Q65 18 46 29Z M49 24 L62 5 Q49 18 49 24");
+}
+
+.stem i {
+  width: 86px;
+  height: 49px;
+  left: 1px;
+  top: 14px;
+}
+
+.stem i::before {
+  clip-path: path("M40 34 Q19 31 10 0 Q35 3 40 34 M37 30 Q33 8 15 4 Q23 8 37 30 M42 44 Q50 17 82 16 Q72 39 42 44 M46 39 Q59 27 75 19 Q56 21 46 39");
+}
+
+.stem i:nth-child(2) { top: 44px; left: 6px; scale: -1.1 1; rotate: 6deg; }
+.stem i:nth-child(3) { top: 76px; left: 7px; scale: 1.2; rotate: -5deg; }
+
+/* River stones. Each outer contour has a second, inset stroke and hatching. */
+.rock {
+  width: 130px;
+  height: 72px;
+  left: -13px;
+  bottom: -7px;
+  transform-origin: bottom left;
+}
+
+.rock::before {
+  clip-path: path("M2 46 Q18 31 26 15 Q35 4 56 3 Q82 1 98 16 Q111 25 122 47 C134 61 119 65 96 68 Q44 76 6 65 Q-4 58 2 46Z");
+}
+
+.rock::after {
+  background:
+    radial-gradient(ellipse 3px 2px at 35px 25px, currentColor 55%, transparent 80%),
+    radial-gradient(ellipse 1.5px 1px at 44px 20px, currentColor 45%, transparent),
+    radial-gradient(ellipse 1.5px 2px at 39px 29px, currentColor 40%, transparent),
+    white;
+  clip-path: path("M4 46 Q19 33 28 16 Q37 6 54 5 Q79 2 95 16 L83 11 L101 21 Q119 40 124 55 L114 44 L121 58 L108 43 L116 57 L103 44 L114 60 L106 53 L112 61 L100 52 L106 61 L91 50 L100 63 L89 56 L93 62 L83 57 L87 64 Q52 73 7 63 Q0 58 4 46 M31 15 Q51 6 68 9 Q46 9 31 15");
+}
+
+.rock.low {
+  bottom: -5px;
+  left: 76px;
+  scale: 0.77 0.64;
+  transform: scaleX(-1) translateX(-100%);
+}
+
+.rock.pebble {
+  left: 222px;
+  bottom: 4px;
+  scale: 0.35 0.28;
+}
+
+.right .rock:not(.low, .pebble) {
+  left: 28px;
+  scale: 0.95 1.23;
+  bottom: -18px;
+  rotate: -6deg;
+}
+
+.right .low {
+  left: -33px;
+  scale: 0.9 0.8;
+}
+
+.right .pebble {
+  left: 162px;
+  scale: 0.57 0.5;
+}
+
+/* A few blades between the pebbles. */
+.tuft {
+  left: 200px;
+  bottom: 3px;
+  animation: sway 3s ease-in-out infinite alternate;
+}
+
+.right .tuft {
+  left: 249px;
+  scale: -0.8 0.72;
+}
+
+.tuft i {
+  width: 28px;
+  height: 68px;
+  bottom: 0;
+  left: -14px;
+  transform-origin: bottom;
+  clip-path: path("M12 68 Q-2 22 26 0 Q13 22 16 68Z M10 44 Q12 24 17 15 Q9 26 10 44");
+  background: currentColor;
+}
+
+.tuft i:first-child { rotate: -41deg; scale: -0.8 0.65; }
+.tuft i:last-child { rotate: 41deg; scale: 0.6; }
+
+/* Loose strokes of gravel fade out towards the middle. */
+.bank::after {
+  inset: auto auto 0 0;
+  width: 440px;
+  height: 40px;
+  clip-path: path("M118 38 Q150 32 215 38 Q159 36 118 38 M158 34 Q163 17 183 28 L189 36 L159 37 M161 33 Q169 21 184 32 Q174 30 161 33 M197 33 Q206 23 212 32 Q210 36 197 33 M204 32 L209 32 L206 30Z M228 38 Q263 33 305 37 Q267 37 228 38 M269 32 Q274 21 287 28 Q292 32 289 33 Q277 35 269 32 M273 31 Q280 27 287 31 Q279 24 273 31 M329 30 Q335 23 342 30 Q335 33 329 30 M310 36 L360 35 L349 36Z M409 35 Q417 29 421 35Z");
+}
+
+.bank::before {
+  inset: auto auto 31px 172px;
+  width: 3px;
+  height: 2px;
+  border-radius: 50%;
+  box-shadow:
+    18px 10px, 41px 2px, 119px 19px, 128px 14px 0 -0.2px, 140px 18px,
+    180px 17px, 215px 24px, 265px 19px, 324px 25px, 342px 23px;
+}
+
+.right::after {
+  scale: 1.1 0.75;
+  transform-origin: bottom left;
+}
+
+/* With little space at the sides, pass above and below the copy.
+   The two small fish can still explore the open water beside the portrait. */
+@container (max-width: calc(33rem + 336px)) {
+  .koi {
+    --high: min(-29px, var(--sky));
+    --lap: 35s;
+    --size: 0.63;
+    --start: -0.3;
+    offset-path: shape(
+      from -50px var(--high),
+      line to calc(var(--gutter) + 145px) var(--high),
+      curve to calc(100% + 50px) var(--shelf, -28px)
+        with calc(var(--gutter) + 180px) var(--high) / 68% -30px
+    );
+  }
+
+  .minnow {
+    --lap: 26s;
+    --size: 0.37;
+    --start: -0.3;
+    offset-path: shape(
+      from -50px var(--high),
+      line to calc(var(--gutter) + 136px) var(--high),
+      curve to calc(100% + 50px) var(--level)
+        with calc(var(--gutter) + 176px) var(--high) / 72% var(--level)
+    );
+  }
+
+  .small {
+    --lap: 22s;
+    --size: 0.3;
+    --start: -0.2;
+  }
+
+  .fish.deep {
+    offset-path: shape(
+      from -50px var(--low),
+      curve to calc(100% + 50px) var(--low)
+        with 30% calc(100% + 38px) / 70% calc(100% + var(--depth) * 0.86)
+    );
+  }
+}
+
+@container (max-width: calc(33rem + 560px)) {
+  .chase {
+    offset-path: shape(
+      from calc(-1 * var(--edge) - var(--run-out)) var(--low),
+      line to calc(-1 * var(--edge)) var(--low),
+      curve to calc(100% + var(--edge)) var(--low)
+        with 35% calc(var(--baseline) + var(--band) * var(--bend, 0.29)) / 65% calc(var(--baseline) + var(--band) * 0.75),
+      line to calc(100% + var(--edge) + var(--head-start)) var(--low)
+    );
+  }
+}
+
+/* Older engines can still swim across the two open bands. */
+@supports not (offset-path: shape(from 0 0, line to 1px 1px)) {
+  .fish:not(.chase) {
+    left: -110px;
+    top: calc(var(--high) - 26px);
+    --route: cross;
+  }
+
+  .fish.deep {
+    top: calc(var(--low) - 26px);
+  }
+
+  @keyframes cross {
+    to { translate: calc(100vw + 110px); }
+  }
+
+  .chase {
+    top: var(--low);
+    animation-name: follow, glide;
+  }
+
+  @keyframes follow {
+    from { translate: calc(100vw + var(--edge) + var(--head-start) - var(--lead) - 50%) -50%; }
+    to { translate: calc(-1 * var(--edge) - var(--lead) - 50%) -50%; }
+  }
+
+  @supports (animation-composition: add) {
+    .chase {
+      animation-name: follow, glide, dash;
+    }
+
+    @keyframes dash {
+      0%, 12%, 100% { translate: 0; }
+      38% { translate: calc(-0.32 * var(--length)); }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aquarium input {
+    display: none;
+  }
+
+  .scene {
+    --motion: paused;
+  }
+}
+
+/* Apply after animation shorthands, including the tails on pseudo-elements. */
+.aquarium .scene *, .aquarium .scene ::before, .aquarium .scene ::after {
+  animation-play-state: var(--motion);
+}
